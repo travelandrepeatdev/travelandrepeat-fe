@@ -8,13 +8,19 @@ const apiAuth = axios.create({
   withCredentials: true
 });
 
-function handleApiError(error: any) {
+function handleApiError(error: any, isAuth: boolean) {
   switch (error.response?.status) {
     case 401:
-      console.warn("Unauthorized - logging out");
+      if (!window.location.href.endsWith("/login") && isAuth) {
+        console.warn("Unauthorized - logging out");
+        window.location.href = "/login";
+      }
       break;
     case 403:
-      console.warn("Forbidden - insufficient permissions");
+      if (!window.location.href.endsWith("/login") && isAuth) {
+        console.warn("Forbidden - insufficient permissions");
+        window.location.href = "/login";
+      }
       break;
     case 404:
       console.warn("Not Found - invalid endpoint");
@@ -28,10 +34,10 @@ function handleApiError(error: any) {
 }
 
 apiAuth.interceptors.response.use((response) => response, (error) => {
-  handleApiError(error);
+  handleApiError(error, true);
 });
 apiNoAuth.interceptors.response.use((response) => response, (error) => {
-  handleApiError(error);
+  handleApiError(error, false);
 });
 
 // --- Generic CRUD helpers with NO AUTH ----------------------------------------------

@@ -22,14 +22,14 @@ export default function LoginPage() {
 
   useEffect(() => {
     defaultApiAuth.getProfile().then((response: any) => {
-      if (!response) {
-        console.warn("User token not found, invalid or expired.");
-      } else {
+      if (response) {
         console.log(`User ${response.name} has cookie token, redirecting to the app :)`);
         router.push("/app");
       }
     }).catch(() => {
-      console.warn("User token not found, invalid or expired.");
+      if (!window.location.href.endsWith("/login")) {
+        console.warn("User token not found, invalid or expired.");
+      }
     });
   }, []);
 
